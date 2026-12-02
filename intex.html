@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>NEET CBT Hub — Mobile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .safe-top { padding-top: env(safe-area-inset-top); }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+    .palette-btn:active { transform: scale(0.94); }
+    .custom-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .qt { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .qt table { border-collapse: collapse; margin: .5rem 0; width: 100%; font-size: 0.85rem; }
+    .qt td, .qt th { border: 1px solid #cbd5e1; padding: .35rem .5rem; text-align: left; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col select-none">
+
+  <!-- ==================== 1. LOGIN SCREEN (MOBILE FIRST) ==================== -->
+  <div id="login-screen" class="min-h-screen flex flex-col justify-between p-4 safe-top safe-bottom bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900">
+    <div class="w-full max-w-md mx-auto my-auto bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-indigo-600 text-white px-5 py-5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-0.5 bg-indigo-500/70 rounded-full text-[11px] font-bold uppercase tracking-wider">NEET UG CBT • Mobile</span>
+          <span class="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 rounded-full text-[11px] font-bold">+4 / -1</span>
+        </div>
+        <h1 class="text-xl font-extrabold leading-snug">Bio • Chem • Phy • Booster</h1>
+        <p class="text-indigo-100 text-xs mt-1 leading-relaxed">
+          Phone-optimized mock tests, question palette, auto-save &amp; attempt analytics.
+        </p>
+        <div class="mt-3 pt-3 border-t border-indigo-400/25 flex items-center justify-between text-xs text-indigo-100">
+          <span>Tests Available: <strong class="text-white" id="login-test-count">1</strong></span>
+          <span>10-Digit ID Login</span>
+        </div>
+      </div>
+
+      <div class="p-5">
+        <h2 class="text-base font-bold text-slate-900 mb-3">Candidate Login</h2>
+
+        <form id="login-form" class="space-y-3.5">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Full Name</label>
+            <input type="text" id="student-name" required value="xyz" placeholder="Enter your name"
+              class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Phone Number (Student ID)</label>
+            <input type="tel" id="student-phone" required inputmode="numeric" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10"
+              class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-mono font-semibold tracking-wider" />
+          </div>
+
+          <div id="login-resume-banner" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold truncate">Unfinished Test Found</p>
+              <p class="text-amber-700 text-[11px] truncate" id="login-resume-text"></p>
+            </div>
+            <button type="button" id="btn-login-resume" class="px-3 py-2 bg-amber-600 active:bg-amber-700 text-white font-bold rounded-xl shrink-0">
+              Resume
+            </button>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-4 bg-indigo-600 active:bg-indigo-700 text-white font-bold rounded-2xl shadow-lg shadow-indigo-600/25 transition text-sm">
+            Enter Test Hub →
+          </button>
+        </form>
+
+        <div id="login-user-summary" class="hidden mt-4 pt-3.5 border-t border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-2">
+          <span id="login-summary-text" class="font-medium truncate"></span>
+          <button type="button" id="btn-quick-analytics" class="text-indigo-600 font-bold shrink-0">Analytics →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. TEST HUB SCREEN (MOBILE FIRST) ==================== -->
+  <div id="hub-screen" class="hidden min-h-screen bg-slate-100 flex-col safe-bottom">
+    <header class="sticky top-0 z-20 bg-slate-900 text-white px-3.5 py-3 safe-top shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold truncate">NEET CBT Test Hub</h1>
+          <p class="text-[11px] text-slate-400 truncate">
+            <span id="hub-name" class="text-slate-200 font-semibold"></span> • <span id="hub-phone" class="font-mono text-slate-300"></span>
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-hub-all-analytics" class="px-2.5 py-2 bg-indigo-600 active:bg-indigo-500 text-white text-[11px] font-bold rounded-xl">
+            📊 Stats
+          </button>
+          <button id="btn-logout" class="px-2.5 py-2 bg-rose-600 active:bg-rose-700 text-white text-[11px] font-bold rounded-xl">
+            Switch
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Backup Bar on Mobile -->
+      <div class="flex items-center gap-2 mt-2.5 pt-2 border-t border-slate-800">
+        <button id="btn-export-data" class="flex-1 py-1.5 px-2.5 bg-slate-800 active:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-semibold rounded-lg text-center">
+          ⬇ Export JSON
+        </button>
+        <label class="flex-1 py-1.5 px-2.5 bg-slate-800 active:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-semibold rounded-lg text-center cursor-pointer">
+          ⬆ Import JSON
+          <input type="file" id="import-json-input" accept=".json" class="hidden" />
+        </label>
+      </div>
+    </header>
+
+    <main class="w-full max-w-md mx-auto px-3.5 py-4 space-y-4 flex-1">
+      <!-- 2x2 KPI Grid -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-500 font-semibold">Total Attempts</p>
+          <p class="text-xl font-extrabold text-indigo-600 mt-0.5" id="hub-total-attempts">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-500 font-semibold">Overall Accuracy</p>
+          <p class="text-xl font-extrabold text-emerald-600 mt-0.5" id="hub-overall-acc">0%</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-500 font-semibold">Best Score</p>
+          <p class="text-xl font-extrabold text-slate-900 mt-0.5" id="hub-best-score">—</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-500 font-semibold">Tests Available</p>
+          <p class="text-xl font-extrabold text-amber-600 mt-0.5" id="hub-tests-count">1</p>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Subject Tabs -->
+      <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="subject-tabs">
+        <button type="button" data-sec="Biology" class="sec-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition">
+          🌿 Bio <span id="tab-cnt-Biology" class="ml-0.5 text-[10px] opacity-80"></span>
+        </button>
+        <button type="button" data-sec="Chemistry" class="sec-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition">
+          🧪 Chem <span id="tab-cnt-Chemistry" class="ml-0.5 text-[10px] opacity-80"></span>
+        </button>
+        <button type="button" data-sec="Physics" class="sec-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition">
+          ⚛️ Phy <span id="tab-cnt-Physics" class="ml-0.5 text-[10px] opacity-80"></span>
+        </button>
+        <button type="button" data-sec="Score Booster" class="sec-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition">
+          🚀 Booster <span id="tab-cnt-Score Booster" class="ml-0.5 text-[10px] opacity-80"></span>
+        </button>
+      </div>
+
+      <!-- Sections Container -->
+      <div id="sections-container" class="space-y-4"></div>
+    </main>
+  </div>
+
+  <!-- ==================== 3. CBT EXAM SCREEN (PHONE DEDICATED) ==================== -->
+  <div id="cbt-screen" class="hidden flex-1 flex-col h-dvh overflow-hidden bg-white">
+    <!-- Top Bar: Test Title + Timer + Submit -->
+    <header class="bg-slate-900 text-white px-3 py-2.5 safe-top flex items-center justify-between gap-2 shrink-0 shadow z-20">
+      <div class="min-w-0">
+        <h1 class="text-xs font-extrabold leading-tight truncate" id="cbt-test-title">Test Title</h1>
+        <p class="text-[10px] text-slate-400 truncate">
+          <span id="hdr-name" class="text-slate-200 font-semibold"></span> • <span id="hdr-phone" class="font-mono"></span>
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-xl flex items-center gap-1">
+          <span class="text-[10px] text-amber-300">⏱</span>
+          <span id="timer-display" class="font-mono font-extrabold text-sm text-amber-400 tracking-tight">00:00</span>
+        </div>
+        <button id="btn-submit-test" class="px-3 py-1.5 bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow">
+          Submit
+        </button>
+      </div>
+    </header>
+
+    <!-- Question Sub-Bar -->
+    <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <span class="px-2.5 py-0.5 bg-indigo-100 text-indigo-800 font-extrabold text-xs rounded-lg" id="q-number-badge">Q.1</span>
+        <span class="px-2 py-0.5 bg-slate-200 text-slate-700 font-semibold text-[11px] rounded-lg" id="q-tag-badge">Physics</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-bold text-slate-500">
+          <span class="text-emerald-600">+4</span> / <span class="text-rose-600">-1</span>
+        </span>
+        <button type="button" id="btn-toggle-palette" class="px-2.5 py-1 bg-indigo-600 active:bg-indigo-700 text-white text-[11px] font-bold rounded-lg">
+          Palette ▾
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Question Palette Drawer (Phone) -->
+    <div id="mobile-palette-drawer" class="hidden bg-slate-100 border-b border-slate-300 px-3.5 py-3 shrink-0 max-h-60 overflow-y-auto custom-scroll z-10">
+      <div class="grid grid-cols-3 gap-1.5 text-[10px] font-semibold text-slate-700 mb-2.5 bg-white p-2 rounded-xl border border-slate-200">
+        <div class="flex items-center gap-1"><span class="w-4 h-4 rounded bg-slate-200 border border-slate-300 inline-flex items-center justify-center font-bold" id="cnt-not-visited">0</span> Not Visited</div>
+        <div class="flex items-center gap-1"><span class="w-4 h-4 rounded bg-rose-500 text-white inline-flex items-center justify-center font-bold" id="cnt-not-answered">0</span> Unanswered</div>
+        <div class="flex items-center gap-1"><span class="w-4 h-4 rounded bg-emerald-500 text-white inline-flex items-center justify-center font-bold" id="cnt-answered">0</span> Answered</div>
+        <div class="flex items-center gap-1"><span class="w-4 h-4 rounded bg-purple-600 text-white inline-flex items-center justify-center font-bold" id="cnt-marked">0</span> Marked</div>
+        <div class="col-span-2 flex items-center gap-1"><span class="w-4 h-4 rounded bg-blue-600 text-white inline-flex items-center justify-center font-bold" id="cnt-ans-marked">0</span> Ans &amp; Marked</div>
+      </div>
+      <div id="question-palette" class="grid grid-cols-6 gap-1.5"></div>
+    </div>
+
+    <!-- Scrollable Question + Touch-Friendly Options -->
+    <main class="flex-1 overflow-y-auto custom-scroll px-3.5 py-3.5 space-y-4">
+      <div id="q-text" class="qt text-[15px] font-medium text-slate-900 leading-relaxed whitespace-pre-line"></div>
+      <div id="q-diagram" class="hidden my-2 flex justify-center"></div>
+      <div id="q-options" class="space-y-2.5 pb-2"></div>
+    </main>
+
+    <!-- Thumb-Zone Bottom Action Bar -->
+    <footer class="bg-slate-50 border-t border-slate-200 px-3 py-2.5 safe-bottom shrink-0 space-y-2">
+      <div class="grid grid-cols-3 gap-1.5">
+        <button id="btn-save-next" class="py-2.5 px-2 bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm">
+          Save &amp; Next
+        </button>
+        <button id="btn-mark-review" class="py-2.5 px-2 bg-purple-600 active:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-sm">
+          Mark Review
+        </button>
+        <button id="btn-clear" class="py-2.5 px-2 bg-white active:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold rounded-xl">
+          Clear
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-prev" class="py-2 px-3 bg-slate-200 active:bg-slate-300 text-slate-800 text-xs font-bold rounded-xl">
+          ← Prev
+        </button>
+        <button id="btn-next" class="py-2 px-3 bg-slate-200 active:bg-slate-300 text-slate-800 text-xs font-bold rounded-xl">
+          Next →
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== 4. RESULT & ANALYTICS SCREEN (MOBILE FIRST) ==================== -->
+  <div id="result-screen" class="hidden min-h-screen bg-slate-100 px-3.5 py-4 safe-top safe-bottom">
+    <div class="w-full max-w-md mx-auto space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="px-2.5 py-0.5 bg-indigo-100 text-indigo-700 text-[11px] font-extrabold rounded-full" id="res-badge">Report</span>
+            <span class="text-[11px] text-slate-500 font-medium" id="res-datetime"></span>
+          </div>
+          <h1 class="text-lg font-extrabold text-slate-900 leading-snug" id="res-heading">Performance Dashboard</h1>
+          <p class="text-[11px] text-slate-500 mt-0.5 truncate">
+            <span id="res-student-name" class="font-semibold text-slate-700"></span> • <span id="res-student-phone" class="font-mono font-semibold text-slate-700"></span>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-retake-active" class="hidden col-span-2 py-2.5 px-3 bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow">
+            ↻ Retake This Test
+          </button>
+          <button id="btn-back-to-hub" class="py-2.5 px-3 bg-indigo-600 active:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow">
+            ← Test Hub
+          </button>
+          <button id="btn-switch-user" class="py-2.5 px-3 bg-slate-200 active:bg-slate-300 text-slate-800 text-xs font-bold rounded-xl">
+            Switch User
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500">Total Score</p>
+          <p class="text-xl font-extrabold text-indigo-600 mt-0.5" id="kpi-score">—</p>
+          <p class="text-[11px] font-semibold mt-0.5" id="kpi-score-diff"></p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500">Accuracy</p>
+          <p class="text-xl font-extrabold text-emerald-600 mt-0.5" id="kpi-accuracy">—</p>
+          <p class="text-[11px] font-semibold mt-0.5" id="kpi-acc-diff"></p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500">Attempted</p>
+          <p class="text-xl font-extrabold text-slate-800 mt-0.5" id="kpi-attempted">—</p>
+          <p class="text-[11px] text-slate-400 mt-0.5" id="kpi-unattempted"></p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500">Time Taken</p>
+          <p class="text-xl font-extrabold text-amber-600 mt-0.5" id="kpi-time">—</p>
+          <p class="text-[11px] text-slate-400 mt-0.5" id="kpi-attempt-label"></p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500">Correct (+4)</p>
+          <p class="text-xl font-extrabold text-emerald-600 mt-0.5" id="kpi-correct">—</p>
+          <p class="text-[11px] text-emerald-600 mt-0.5" id="kpi-pos-marks"></p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500">Incorrect (-1)</p>
+          <p class="text-xl font-extrabold text-rose-600 mt-0.5" id="kpi-incorrect">—</p>
+          <p class="text-[11px] text-rose-600 mt-0.5" id="kpi-neg-marks"></p>
+        </div>
+      </div>
+
+      <!-- Progress Chart -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="space-y-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Progress Over Attempts</h2>
+            <p class="text-[11px] text-slate-500">Score &amp; Accuracy % trend</p>
+          </div>
+          <select id="analytics-filter" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-slate-50 outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Tests Combined</option>
+          </select>
+        </div>
+        <div class="h-52 w-full">
+          <canvas id="progress-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Attempt History Log -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <h2 class="text-sm font-bold text-slate-900 mb-0.5">Attempt History Log</h2>
+        <p class="text-[11px] text-slate-500 mb-3">Tap a row to inspect review • <span id="hist-phone-label" class="font-mono font-semibold"></span></p>
+        <div class="overflow-x-auto max-h-56 custom-scroll">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                <th class="py-2 pr-1.5">#</th>
+                <th class="py-2 px-1.5">Test</th>
+                <th class="py-2 px-1.5">Score</th>
+                <th class="py-2 px-1.5">Acc</th>
+                <th class="py-2 pl-1.5">Diff</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detailed Question Review -->
+      <div id="detailed-review-wrapper" class="hidden bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-0.5">Question &amp; Solution Review</h2>
+        <p class="text-[11px] text-slate-500 mb-4" id="review-attempt-subtitle">Compare your answers with key &amp; explanation.</p>
+        <div id="review-container" class="space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const T = String.raw;
+    const SUBJECT_SECTIONS = ["Biology", "Chemistry", "Physics", "Score Booster"];
+    const DEFAULT_CANDIDATE_NAME = "xyz";
+
+    const SCORE_BOOSTER_TEST_4_QUESTIONS = [
+      { id: 1, pdfQNo: "Q.1", subject: "Physics", question: T`In a vernier caliper of least count 0.10 mm and zero error (−0.3 mm), the reading of diameter of sphere on main scale is 6 mm and 5th division of vernier scale coincides with one of main scale division. The correct diameter of sphere is :-`, options: [T`6 mm`, T`6.2 mm`, T`6.5 mm`, T`6.8 mm`], correct: 3, explanation: T`Observed reading = 6 + 5×0.10 = 6.5 mm. Zero error is −0.3 mm, so correction = +0.3 mm. Correct diameter = 6.5 + 0.3 = 6.8 mm.` },
+      { id: 2, pdfQNo: "Q.2", subject: "Physics", question: T`A body moves 6 m north, 8 m east and 10 m vertically upwards, what is its resultant displacement from initial position :`, options: [T`\(10\sqrt2\) m`, T`10 m`, T`\(10/\sqrt2\) m`, T`\(10\times2\) m`], correct: 0, explanation: T`Displacement = \(\sqrt{6^2+8^2+10^2}=\sqrt{200}=10\sqrt2\) m.` },
+      { id: 3, pdfQNo: "Q.3", subject: "Physics", question: T`Two vectors \(\vec A\) and \(\vec B\) have equal magnitudes. If magnitude of \(\vec A+\vec B\) is equal to two times the magnitude of \(\vec A-\vec B\), then the angle between \(\vec A\) and \(\vec B\) will be :`, options: [T`\(\sin^{-1}\left(\tfrac{3}{5}\right)\)`, T`\(\sin^{-1}\left(\tfrac{1}{3}\right)\)`, T`\(\cos^{-1}\left(\tfrac{3}{5}\right)\)`, T`\(\cos^{-1}\left(\tfrac{1}{3}\right)\)`], correct: 2, explanation: T`\(|A+B|^2=2A^2(1+\cos\theta)\), \(|A-B|^2=2A^2(1-\cos\theta)\). Given \(|A+B|=2|A-B|\): \(1+\cos\theta=4(1-\cos\theta)\Rightarrow\cos\theta=\tfrac35\).` },
+      { id: 4, pdfQNo: "Q.4", subject: "Physics", question: T`A car travels 6 km towards north at an angle of 45° to the east and then travels distance of 4 km towards north at an angle of 135° to the east. How far is the point from the starting point? What angle does the straight line joining its initial and final position makes with the east ?`, options: [T`\(\sqrt{50}\) km and \(\tan^{-1}(5)\)`, T`10 km and \(\tan^{-1}(\sqrt5)\)`, T`\(\sqrt{52}\) km and \(\tan^{-1}(5)\)`, T`\(\sqrt{52}\) km and \(\tan^{-1}(\sqrt5)\)`], correct: 2, explanation: T`x = 6cos45° − 4cos45° = \(\sqrt2\); y = 6sin45° + 4sin45° = \(5\sqrt2\). Distance = \(\sqrt{2+50}=\sqrt{52}\) km, \(\tan\theta=y/x=5\).` },
+      { id: 5, pdfQNo: "Q.5", subject: "Physics", question: T`A balloon rises up with constant net acceleration of 10 m/s². After 2 second, a particle drop from the balloon. After further 2 second match the following : [g = 10 m/s²]\n<table><tr><th>Column-I</th><th>Column-II</th></tr><tr><td>A. Height of particle from ground</td><td>P. Zero</td></tr><tr><td>B. Speed of particle</td><td>Q. 10 SI unit</td></tr><tr><td>C. Displacement of particle</td><td>R. 4 SI unit</td></tr><tr><td>D. Acceleration of particle</td><td>S. 20 SI unit</td></tr></table>Codes :`, options: [T`A–R ; B–P ; C–S ; D–Q`, T`A–P ; B–R ; C–S ; D–Q`, T`A–P ; B–R ; C–Q ; D–S`, T`A–Q ; B–R ; C–S ; D–P`], correct: 0, explanation: T`At release: v = 20 m/s up, h = 20 m. After 2 more s: v = 20 − 10×2 = 0 (B→P), displacement = 20×2 − ½×10×4 = 20 m (C→S), acceleration = 10 (D→Q), height from ground = 20 + 20 = 40 m (A→R; the PDF text shows R as "4", probably a lost zero).` },
+      { id: 6, pdfQNo: "Q.6", subject: "Physics", question: T`The velocity u (in cms⁻¹) of a particle is given in terms of time t (in sec.) by the relation \(u = at + \dfrac{b}{t+c}\); the dimensions of a, b and c are :`, options: [T`a = L², b = T, c = LT²`, T`a = TL², b = LT, c = L`, T`a = LT⁻², b = L, c = T`, T`a = L, b = LT, c = T²`], correct: 2, explanation: T`c must have dimension of t → [T]. \(b/(t+c)\) has dimension of velocity → b = [L]. \(at\) has dimension of velocity → a = [LT⁻²].` },
+      { id: 7, pdfQNo: "Q.7", subject: "Physics", question: T`The position vector of a particle is determined by the expression \(\vec r = 3t^2\hat i + 4t^2\hat j + 7\hat k\). The distance traversed in first 10 sec is :`, options: [T`500 m`, T`300 m`, T`150 m`, T`100 m`], correct: 0, explanation: T`\(\vec v = 6t\hat i + 8t\hat j\), speed = 10t. Distance = \(\int_0^{10}10t\,dt = 500\) m.` },
+      { id: 8, pdfQNo: "Q.8", subject: "Physics", question: T`If K represents kinetic energy, V represents velocity and T represents time, and these are chosen as the fundamental units then, the dimensional formula of surface tension is (Given : surface tension is force per unit length) :-`, options: [T`\([KV^{-2}T^{-2}]\)`, T`\([KV^{-1}T^{-2}]\)`, T`\([K^2V^{-1}T^{-3}]\)`, T`\([KV^{-2}T^{-1}]\)`], correct: 0, explanation: T`Surface tension = [MT⁻²]. Let \(K^aV^bT^c\): M: a = 1; L: 2a + b = 0 → b = −2; T: −2a − b + c = −2 → c = −2. So \([KV^{-2}T^{-2}]\).` },
+      { id: 9, pdfQNo: "Q.9", subject: "Physics", question: T`In the s-t equation, \(s = 10 + 20t − 5t^2\), match the following columns. (Assuming s in metre and t in seconds).\n<table><tr><th>Column-I</th><th>Column-II</th></tr><tr><td>(A) Distance travelled in 3 sec</td><td>(i) –20</td></tr><tr><td>(B) Displacement (in m) in 1 sec</td><td>(ii) 15</td></tr><tr><td>(C) Initial acceleration (in ms⁻²)</td><td>(iii) 25</td></tr><tr><td>(D) Velocity at t = 4 sec (in ms⁻¹)</td><td>(iv) –10</td></tr></table>`, options: [T`A-(iii), B-(ii), C-(iv), D-(i)`, T`A-(i), B-(iii), C-(iv), D-(ii)`, T`A-(iii), B-(i), C-(iv), D-(ii)`, T`A-(i), B-(iii), C-(i), D-(iv)`], correct: 0, explanation: T`v = 20 − 10t, stops at t = 2 s (s = 30 m); s(3) = 25 m, so distance in 3 s = 20 + 5 = 25. Displacement in 1 s = 25 − 10 = 15. a = −10. v(4) = −20.` },
+      { id: 10, pdfQNo: "Q.10", subject: "Physics", question: T`A ball is thrown from a point with a speed \(v_0\) at an angle of projection \(\theta\). From the same point and at the same instant, a person starts running with a constant speed \(\tfrac{v_0}{2}\) to catch the ball. The angle of projection (in degree) of this ball is :`, options: [T`30°`, T`60°`, T`45°`, T`90°`], correct: 1, explanation: T`To catch the ball, the person's speed must equal the ball's horizontal velocity: \(v_0\cos\theta = v_0/2\Rightarrow\theta=60^\circ\).` },
+      { id: 11, pdfQNo: "Q.11", subject: "Physics", question: T`A boat, which has a speed of 5 km/h in still water, crosses a river of width 1 km along the shortest possible path in 15 minutes. The velocity of the river water in km/h is :`, options: [T`1`, T`3`, T`4`, T`\(\sqrt{41}\)`], correct: 1, explanation: T`Shortest path → resultant speed = 1 km / 0.25 h = 4 km/h. River speed = \(\sqrt{5^2-4^2}=3\) km/h.` },
+      { id: 12, pdfQNo: "Q.12", subject: "Physics", question: T`A stone is dropped from a height h. It hits the ground with a certain momentum P. If the same stone is dropped from a height 100% more than the previous height, the momentum, when it hits the ground will change by :`, options: [T`200%`, T`100%`, T`68%`, T`41%`], correct: 3, explanation: T`\(p=m\sqrt{2gh}\). For height 2h, \(p' = \sqrt2\,p\approx1.41p\), i.e. an increase of about 41%.` },
+      { id: 13, pdfQNo: "Q.13", subject: "Physics", question: T`A plane is revolving around the earth with a speed of 100 km/hr at a constant height from the surface of earth. The change in the velocity, as it travels half circle is :`, options: [T`200 km/hr`, T`150 km/hr`, T`\(100\sqrt2\) km/hr`, T`0`], correct: 0, explanation: T`After a half circle the velocity reverses: \(|\Delta\vec v| = 100-(-100) = 200\) km/hr.` },
+      { id: 14, pdfQNo: "Q.14", subject: "Physics", question: T`A certain vector in the xy plane has an x-component of 12 m and a y-component of 8 m. It is then rotated in the xy plane so that its x-component is halved. Then its new y-component is approximately :`, options: [T`14 m`, T`13.11 m`, T`10 m`, T`2.0 m`], correct: 1, explanation: T`Magnitude is unchanged: \(\sqrt{144+64}=\sqrt{208}\). New x = 6, so y = \(\sqrt{208-36}=\sqrt{172}\approx13.11\) m.` },
+      { id: 15, pdfQNo: "Q.15", subject: "Physics", question: T`Drops of water fall from the roof of a building 9 m high at regular intervals of time, the first drop reaching the ground at same instant, fourth drop starts to fall. What are the distance of the second and third drops from the roof ?`, options: [T`6 m and 2 m.`, T`6 m and 3 m.`, T`4 m and 1 m.`, T`4 m and 2 m.`], correct: 2, explanation: T`Total fall time of the first drop = 3 intervals. The 2nd drop has fallen for 2 intervals: \(9(2/3)^2=4\) m; the 3rd for 1 interval: \(9(1/3)^2=1\) m.` },
+      { id: 16, pdfQNo: "Q.16", subject: "Physics", question: T`Four particles A, B, C and D are in motion. The velocities of one with respect to other are given as \(\vec v_{DC}\) is 20 m/s towards North, \(\vec v_{BC}\) is 20 m/s towards East and \(\vec v_{BA}\) is 20 m/s towards South. Then \(\vec v_{DA}\) is :`, options: [T`20 m/s towards North`, T`20 m/s towards South`, T`20 m/s towards East`, T`20 m/s towards West`], correct: 3, explanation: T`\(\vec v_{DA}=\vec v_{DC}+\vec v_{CB}+\vec v_{BA}\) = 20 N + 20 W + 20 S = 20 m/s towards West.` },
+      { id: 17, pdfQNo: "Q.17", subject: "Physics", question: T`Vector \(\vec A\) has a magnitude of 5 units, lies in the xy-plane and points in a direction 120° from the direction of increasing x. Vector \(\vec B\) has a magnitude of 9 units and points along the z-axis. The magnitude of cross product \(\vec A\times\vec B\) is :`, options: [T`30`, T`35`, T`40`, T`45`], correct: 3, explanation: T`\(\vec B\) is perpendicular to the xy-plane, so angle = 90°: \(|A\times B| = 5\times9\times\sin90^\circ=45\).` },
+      { id: 18, pdfQNo: "Q.18", subject: "Physics", question: T`In a new system of unit, fundamental unit of mass is 5 kg, fundamental unit of length is 50 cm and fundamental unit of time is 10 sec. Value of 10 N force will be :`, options: [T`100`, T`400`, T`200`, T`800`], correct: 1, explanation: T`New unit of force = \(5\times0.5/10^2=0.025\) N. Value = 10 / 0.025 = 400.` },
+      { id: 19, pdfQNo: "Q.19", subject: "Physics", question: T`A chocolate cookie is a circular disc of diameter 8.50 ± 0.02 cm and thickness 0.050 ± 0.005 cm. The average volume in cm³ is :`, options: [T`2.83 ± 0.3`, T`2.38 ± 0.27`, T`11.3 ± 1.2`, T`2.83 ± 0.03`], correct: 0, explanation: T`\(V=\pi(D/2)^2h=\pi(4.25)^2(0.050)\approx2.83\text{ cm}^3\). \(\Delta V/V = 2(\Delta D/D)+(\Delta h/h) = 2(0.02/8.50)+(0.005/0.050)\approx0.105\Rightarrow\Delta V\approx0.3\text{ cm}^3\).` }
+    ];
+
+    const TEST_CATALOG = [
+      {
+        id: "booster-test-4",
+        section: "Score Booster",
+        title: "Score Booster Test 4",
+        subtitle: "Kinematics, Vectors, Units & Dimensions • 19 Qs",
+        durationSec: 25 * 60,
+        questions: SCORE_BOOSTER_TEST_4_QUESTIONS
+      }
+    ];
+
+    const DB_KEY = "neet_cbt_hub_mobile_v1";
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return { users: {} };
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" && parsed.users ? parsed : { users: {} };
+      } catch {
+        return { users: {} };
+      }
+    }
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+    function ensureUserRecord(db, phone, name) {
+      const cleanName = (name && name.trim()) || db.users[phone]?.name || DEFAULT_CANDIDATE_NAME;
+      if (!db.users[phone]) {
+        db.users[phone] = { name: cleanName, phone, attempts: [], activeSession: null };
+      } else {
+        db.users[phone].name = cleanName;
+        if (!Array.isArray(db.users[phone].attempts)) db.users[phone].attempts = [];
+      }
+      return db.users[phone];
+    }
+    function getTestById(testId) {
+      return TEST_CATALOG.find(t => t.id === testId) || TEST_CATALOG[0];
+    }
+
+    let currentUser = null;
+    let activeTest = null;
+    let activeSectionTab = "Score Booster";
+    let currentIdx = 0;
+    let answers = [];
+    let statuses = [];
+    let timeLeftSec = 0;
+    let timerInterval = null;
+    let progressChart = null;
+    let selectedAttemptId = null;
+
+    const NOT_VISITED = 0, NOT_ANSWERED = 1, ANSWERED = 2, MARKED = 3, ANS_MARKED = 4;
+
+    const loginScreen = document.getElementById("login-screen");
+    const hubScreen = document.getElementById("hub-screen");
+    const cbtScreen = document.getElementById("cbt-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const mobilePaletteDrawer = document.getElementById("mobile-palette-drawer");
+
+    function showScreen(screenEl) {
+      [loginScreen, hubScreen, cbtScreen, resultScreen].forEach(el => {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      });
+      screenEl.classList.remove("hidden");
+      if (screenEl !== loginScreen) screenEl.classList.add("flex");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function renderMath(container) {
+      if (!container) return;
+      if (window.renderMathInElement) {
+        window.renderMathInElement(container, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(() => renderMath(container), 120);
+      }
+    }
+
+    function setMathText(el, htmlStr) {
+      el.innerHTML = htmlStr;
+      renderMath(el);
+    }
+
+    function renderDiagram(container, q) {
+      if (!q.diagram) {
+        container.classList.add("hidden");
+        container.innerHTML = "";
+        return;
+      }
+      container.classList.remove("hidden");
+      container.innerHTML = `<img src="${q.diagram}" alt="Diagram" class="max-h-52 rounded-xl border border-slate-200 object-contain" />`;
+    }
+
+    function updateLoginHelperUI() {
+      const phone = document.getElementById("student-phone").value.trim();
+      const resumeBanner = document.getElementById("login-resume-banner");
+      const userSummary = document.getElementById("login-user-summary");
+      const nameInput = document.getElementById("student-name");
+
+      if (!/^[0-9]{10}$/.test(phone)) {
+        resumeBanner.classList.add("hidden");
+        userSummary.classList.add("hidden");
+        return;
+      }
+      const db = loadDB();
+      const rec = db.users[phone];
+      if (!rec) {
+        resumeBanner.classList.add("hidden");
+        userSummary.classList.add("hidden");
+        return;
+      }
+      if (rec.name && (!nameInput.value.trim() || nameInput.value.trim() === DEFAULT_CANDIDATE_NAME)) {
+        nameInput.value = rec.name;
+      }
+      if (rec.activeSession && rec.activeSession.timeLeftSec > 0) {
+        const sessTest = getTestById(rec.activeSession.testId);
+        document.getElementById("login-resume-text").textContent = `${sessTest.title} • ${formatTime(rec.activeSession.timeLeftSec)} left`;
+        resumeBanner.classList.remove("hidden");
+      } else {
+        resumeBanner.classList.add("hidden");
+      }
+      const attCount = rec.attempts ? rec.attempts.length : 0;
+      if (attCount > 0) {
+        const best = Math.max(...rec.attempts.map(a => a.score));
+        document.getElementById("login-summary-text").textContent = `${attCount} attempt(s) • Best: ${best}`;
+        userSummary.classList.remove("hidden");
+      } else {
+        userSummary.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("student-phone").addEventListener("input", updateLoginHelperUI);
+    document.getElementById("btn-login-resume").addEventListener("click", () => {
+      const phone = document.getElementById("student-phone").value.trim();
+      const name = document.getElementById("student-name").value.trim() || DEFAULT_CANDIDATE_NAME;
+      if (!/^[0-9]{10}$/.test(phone)) return;
+      const db = loadDB();
+      currentUser = ensureUserRecord(db, phone, name);
+      saveDB(db);
+      if (currentUser.activeSession) {
+        startTestSession(getTestById(currentUser.activeSession.testId), currentUser.activeSession);
+      }
+    });
+    document.getElementById("btn-quick-analytics").addEventListener("click", () => {
+      const phone = document.getElementById("student-phone").value.trim();
+      const name = document.getElementById("student-name").value.trim() || DEFAULT_CANDIDATE_NAME;
+      if (!/^[0-9]{10}$/.test(phone)) return;
+      const db = loadDB();
+      currentUser = ensureUserRecord(db, phone, name);
+      saveDB(db);
+      openAnalyticsDashboard(null, "ALL");
+    });
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("student-name").value.trim();
+      const phone = document.getElementById("student-phone").value.trim();
+      if (!name || !/^[0-9]{10}$/.test(phone)) {
+        alert("Please enter your name and a valid 10-digit phone number.");
+        return;
+      }
+      const db = loadDB();
+      currentUser = ensureUserRecord(db, phone, name);
+      saveDB(db);
+      openTestHub();
+    });
+
+    function openTestHub() {
+      clearInterval(timerInterval);
+      const db = loadDB();
+      currentUser = ensureUserRecord(db, currentUser.phone, currentUser.name);
+      saveDB(db);
+
+      document.getElementById("hub-name").textContent = currentUser.name;
+      document.getElementById("hub-phone").textContent = currentUser.phone;
+      document.getElementById("login-test-count").textContent = TEST_CATALOG.length;
+      document.getElementById("hub-tests-count").textContent = TEST_CATALOG.length;
+
+      const attempts = currentUser.attempts || [];
+      const totalAtt = attempts.length;
+      document.getElementById("hub-total-attempts").textContent = totalAtt;
+
+      if (totalAtt > 0) {
+        const totCorrect = attempts.reduce((s, a) => s + a.correct, 0);
+        const totIncorrect = attempts.reduce((s, a) => s + a.incorrect, 0);
+        const acc = (totCorrect + totIncorrect) > 0 ? ((totCorrect / (totCorrect + totIncorrect)) * 100).toFixed(1) + "%" : "0.0%";
+        const best = Math.max(...attempts.map(a => a.score));
+        document.getElementById("hub-overall-acc").textContent = acc;
+        document.getElementById("hub-best-score").textContent = best;
+      } else {
+        document.getElementById("hub-overall-acc").textContent = "0%";
+        document.getElementById("hub-best-score").textContent = "—";
+      }
+
+      SUBJECT_SECTIONS.forEach(sec => {
+        const cnt = TEST_CATALOG.filter(t => t.section === sec).length;
+        const el = document.getElementById(`tab-cnt-${sec}`);
+        if (el) el.textContent = `(${cnt})`;
+      });
+
+      if (!TEST_CATALOG.some(t => t.section === activeSectionTab)) {
+        activeSectionTab = TEST_CATALOG[0]?.section || "Score Booster";
+      }
+
+      renderSubjectTabs();
+      renderHubSections();
+      showScreen(hubScreen);
+    }
+
+    function renderSubjectTabs() {
+      document.querySelectorAll(".sec-tab").forEach(btn => {
+        const sec = btn.getAttribute("data-sec");
+        const active = sec === activeSectionTab;
+        btn.className = active
+          ? "sec-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition bg-indigo-600 text-white shadow-sm"
+          : "sec-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition bg-slate-100 text-slate-700 active:bg-slate-200";
+      });
+    }
+
+    document.querySelectorAll(".sec-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeSectionTab = btn.getAttribute("data-sec");
+        renderSubjectTabs();
+        renderHubSections();
+      });
+    });
+
+    function renderHubSections() {
+      const container = document.getElementById("sections-container");
+      container.innerHTML = "";
+      const attempts = currentUser.attempts || [];
+      const activeSess = currentUser.activeSession;
+      const testsInSec = TEST_CATALOG.filter(t => t.section === activeSectionTab);
+
+      const secBox = document.createElement("section");
+      secBox.className = "space-y-3";
+
+      const head = document.createElement("div");
+      head.className = "flex items-center justify-between";
+      head.innerHTML = `
+        <h2 class="text-base font-extrabold text-slate-900">${activeSectionTab}</h2>
+        <span class="text-xs font-semibold text-slate-500">${testsInSec.length} Test(s)</span>
+      `;
+      secBox.appendChild(head);
+
+      if (testsInSec.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500";
+        empty.textContent = `No tests in ${activeSectionTab} yet.`;
+        secBox.appendChild(empty);
+      } else {
+        testsInSec.forEach(test => {
+          const tAtts = attempts.filter(a => a.testId === test.id);
+          const bestScore = tAtts.length ? Math.max(...tAtts.map(a => a.score)) : null;
+          const lastScore = tAtts.length ? tAtts[tAtts.length - 1].score : null;
+          const hasResume = activeSess && activeSess.testId === test.id && activeSess.timeLeftSec > 0;
+          const maxMarks = test.questions.length * 4;
+
+          const card = document.createElement("div");
+          card.className = "bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3";
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 text-[10px] font-bold rounded-md">${test.section}</span>
+                <span class="text-[11px] font-semibold text-slate-500">${Math.round(test.durationSec / 60)}m • Max ${maxMarks}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900">${test.title}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${test.subtitle}</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
+              <div><p class="text-[10px] text-slate-400 font-semibold">Attempts</p><p class="text-xs font-extrabold text-slate-800">${tAtts.length}</p></div>
+              <div><p class="text-[10px] text-slate-400 font-semibold">Last</p><p class="text-xs font-extrabold text-indigo-600">${lastScore !== null ? lastScore : "—"}</p></div>
+              <div><p class="text-[10px] text-slate-400 font-semibold">Best</p><p class="text-xs font-extrabold text-emerald-600">${bestScore !== null ? bestScore : "—"}</p></div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              ${hasResume ? `
+                <button data-resume-test="${test.id}" class="btn-resume-card w-full py-2.5 px-3 bg-amber-600 active:bg-amber-700 text-white text-xs font-bold rounded-xl shadow">
+                  ▶ Resume (${formatTime(activeSess.timeLeftSec)})
+                </button>
+              ` : ""}
+              <div class="grid grid-cols-2 gap-2">
+                <button data-start-test="${test.id}" class="btn-start-card py-2.5 px-3 bg-indigo-600 active:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow">
+                  ${tAtts.length ? "↻ Retake Test" : "Start Test →"}
+                </button>
+                <button data-analytics-test="${test.id}" class="btn-analytics-card py-2.5 px-3 bg-slate-100 active:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold rounded-xl">
+                  📊 Analytics
+                </button>
+              </div>
+            </div>
+          `;
+          secBox.appendChild(card);
+        });
+      }
+
+      container.appendChild(secBox);
+
+      container.querySelectorAll(".btn-start-card").forEach(btn => {
+        btn.addEventListener("click", () => startTestSession(getTestById(btn.getAttribute("data-start-test")), null));
+      });
+      container.querySelectorAll(".btn-resume-card").forEach(btn => {
+        const test = getTestById(btn.getAttribute("data-resume-test"));
+        const db = loadDB();
+        const sess = db.users[currentUser.phone]?.activeSession;
+        btn.addEventListener("click", () => startTestSession(test, sess));
+      });
+      container.querySelectorAll(".btn-analytics-card").forEach(btn => {
+        openAnalyticsOnClick(btn, btn.getAttribute("data-analytics-test"));
+      });
+    }
+
+    function openAnalyticsOnClick(btn, testId) {
+      btn.addEventListener("click", () => openAnalyticsDashboard(null, testId));
+    }
+
+    function persistActiveSession() {
+      if (!currentUser || !activeTest) return;
+      const db = loadDB();
+      const rec = ensureUserRecord(db, currentUser.phone, currentUser.name);
+      rec.activeSession = {
+        testId: activeTest.id,
+        currentIdx,
+        answers,
+        statuses,
+        timeLeftSec,
+        savedAt: new Date().toISOString()
+      };
+      currentUser = rec;
+      saveDB(db);
+    }
+
+    function clearActiveSession() {
+      if (!currentUser) return;
+      const db = loadDB();
+      const rec = ensureUserRecord(db, currentUser.phone, currentUser.name);
+      rec.activeSession = null;
+      currentUser = rec;
+      saveDB(db);
+    }
+
+    function startTestSession(test, savedSession) {
+      activeTest = test;
+      const qLen = test.questions.length;
+
+      if (savedSession && savedSession.testId === test.id && Array.isArray(savedSession.answers) && savedSession.answers.length === qLen) {
+        currentIdx = Math.min(Math.max(0, savedSession.currentIdx || 0), qLen - 1);
+        answers = savedSession.answers.slice();
+        statuses = savedSession.statuses.slice();
+        timeLeftSec = Math.max(1, savedSession.timeLeftSec || test.durationSec);
+      } else {
+        currentIdx = 0;
+        answers = Array(qLen).fill(null);
+        statuses = Array(qLen).fill(NOT_VISITED);
+        if (statuses[0] === NOT_VISITED) statuses[0] = NOT_ANSWERED;
+        timeLeftSec = test.durationSec;
+      }
+
+      mobilePaletteDrawer.classList.add("hidden");
+      document.getElementById("btn-toggle-palette").textContent = "Palette ▾";
+
+      document.getElementById("cbt-test-title").textContent = test.title;
+      document.getElementById("hdr-name").textContent = currentUser.name;
+      document.getElementById("hdr-phone").textContent = currentUser.phone;
+      document.getElementById("timer-display").textContent = formatTime(timeLeftSec);
+
+      showScreen(cbtScreen);
+      persistActiveSession();
+      renderQuestion(currentIdx);
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      const timerEl = document.getElementById("timer-display");
+      timerInterval = setInterval(() => {
+        timeLeftSec--;
+        timerEl.textContent = formatTime(timeLeftSec);
+        if (timeLeftSec <= 300) {
+          timerEl.classList.remove("text-amber-400");
+          timerEl.classList.add("text-rose-400");
+        }
+        if (timeLeftSec % 5 === 0) persistActiveSession();
+        if (timeLeftSec <= 0) {
+          clearInterval(timerInterval);
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function renderQuestion(idx) {
+      const qs = activeTest.questions;
+      currentIdx = idx;
+      if (statuses[idx] === NOT_VISITED) statuses[idx] = NOT_ANSWERED;
+
+      const q = qs[idx];
+      document.getElementById("q-number-badge").textContent = `${q.pdfQNo || "Q." + (idx + 1)} (${idx + 1}/${qs.length})`;
+      document.getElementById("q-tag-badge").textContent = q.subject || activeTest.section;
+
+      setMathText(document.getElementById("q-text"), q.question);
+      renderDiagram(document.getElementById("q-diagram"), q);
+
+      const optContainer = document.getElementById("q-options");
+      optContainer.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+
+      q.options.forEach((optHtml, oIdx) => {
+        const isSelected = answers[idx] === oIdx;
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = `w-full text-left p-3.5 rounded-2xl border-2 transition flex items-start gap-3 ${
+          isSelected
+            ? "border-indigo-600 bg-indigo-50/90 shadow-sm"
+            : "border-slate-200 bg-white active:bg-slate-50"
+        }`;
+        row.innerHTML = `
+          <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${
+            isSelected ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 border border-slate-300"
+          }">${labels[oIdx]}</span>
+          <span class="qt text-sm font-medium text-slate-800 leading-snug flex-1">${optHtml}</span>
+        `;
+        row.addEventListener("click", () => {
+          answers[idx] = oIdx;
+          persistActiveSession();
+          renderQuestion(idx);
+        });
+        optContainer.appendChild(row);
+        renderMath(row);
+      });
+
+      document.getElementById("btn-prev").disabled = idx === 0;
+      document.getElementById("btn-prev").classList.toggle("opacity-40", idx === 0);
+      document.getElementById("btn-next").disabled = idx === qs.length - 1;
+      document.getElementById("btn-next").classList.toggle("opacity-40", idx === qs.length - 1);
+
+      renderPalette();
+      persistActiveSession();
+    }
+
+    function renderPalette() {
+      const qs = activeTest.questions;
+      const paletteEl = document.getElementById("question-palette");
+      paletteEl.innerHTML = "";
+      let cNV = 0, cNA = 0, cA = 0, cM = 0, cAM = 0;
+
+      qs.forEach((q, i) => {
+        const st = statuses[i];
+        let cls = "bg-slate-200 text-slate-700 border border-slate-300";
+        if (st === NOT_VISITED) cNV++;
+        else if (st === NOT_ANSWERED) { cNA++; cls = "bg-rose-500 text-white"; }
+        else if (st === ANSWERED) { cA++; cls = "bg-emerald-500 text-white"; }
+        else if (st === MARKED) { cM++; cls = "bg-purple-600 text-white"; }
+        else if (st === ANS_MARKED) { cAM++; cls = "bg-blue-600 text-white"; }
+
+        const activeRing = i === currentIdx ? "ring-2 ring-offset-1 ring-slate-900 font-extrabold" : "font-bold";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `palette-btn h-9 rounded-xl text-xs flex items-center justify-center ${cls} ${activeRing}`;
+        btn.textContent = i + 1;
+        btn.addEventListener("click", () => {
+          renderQuestion(i);
+          mobilePaletteDrawer.classList.add("hidden");
+          document.getElementById("btn-toggle-palette").textContent = "Palette ▾";
+        });
+        paletteEl.appendChild(btn);
+      });
+
+      document.getElementById("cnt-not-visited").textContent = cNV;
+      document.getElementById("cnt-not-answered").textContent = cNA;
+      document.getElementById("cnt-answered").textContent = cA;
+      document.getElementById("cnt-marked").textContent = cM;
+      document.getElementById("cnt-ans-marked").textContent = cAM;
+    }
+
+    document.getElementById("btn-toggle-palette").addEventListener("click", () => {
+      const isHidden = mobilePaletteDrawer.classList.toggle("hidden");
+      document.getElementById("btn-toggle-palette").textContent = isHidden ? "Palette ▾" : "Close ▴";
+    });
+
+    document.getElementById("btn-save-next").addEventListener("click", () => {
+      const qs = activeTest.questions;
+      statuses[currentIdx] = answers[currentIdx] !== null ? ANSWERED : NOT_ANSWERED;
+      persistActiveSession();
+      if (currentIdx < qs.length - 1) renderQuestion(currentIdx + 1);
+      else renderPalette();
+    });
+
+    document.getElementById("btn-mark-review").addEventListener("click", () => {
+      const qs = activeTest.questions;
+      statuses[currentIdx] = answers[currentIdx] !== null ? ANS_MARKED : MARKED;
+      persistActiveSession();
+      if (currentIdx < qs.length - 1) renderQuestion(currentIdx + 1);
+      else renderPalette();
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      answers[currentIdx] = null;
+      statuses[currentIdx] = NOT_ANSWERED;
+      persistActiveSession();
+      renderQuestion(currentIdx);
+    });
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      if (currentIdx > 0) renderQuestion(currentIdx - 1);
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (currentIdx < activeTest.questions.length - 1) renderQuestion(currentIdx + 1);
+    });
+
+    document.getElementById("btn-submit-test").addEventListener("click", () => {
+      const qs = activeTest.questions;
+      const answeredCount = answers.filter(a => a !== null).length;
+      const ok = confirm(`Submit ${activeTest.title}?\n\nAnswered: ${answeredCount} / ${qs.length}\nTime Left: ${formatTime(timeLeftSec)}`);
+      if (ok) submitExam(false);
+    });
+
+    function submitExam(autoSubmitted = false) {
+      clearInterval(timerInterval);
+      const qs = activeTest.questions;
+      let correct = 0, incorrect = 0, unattempted = 0;
+
+      qs.forEach((q, idx) => {
+        const ans = answers[idx];
+        if (ans === null || ans === undefined) unattempted++;
+        else if (ans === q.correct) correct++;
+        else incorrect++;
+      });
+
+      const attempted = correct + incorrect;
+      const score = (correct * 4) - (incorrect * 1);
+      const maxScore = qs.length * 4;
+      const accuracy = attempted > 0 ? Number(((correct / attempted) * 100).toFixed(1)) : 0;
+      const timeTakenSec = Math.max(1, activeTest.durationSec - timeLeftSec);
+
+      const db = loadDB();
+      const rec = ensureUserRecord(db, currentUser.phone, currentUser.name);
+      const attemptNumber = rec.attempts.length + 1;
+
+      const attemptRecord = {
+        attemptId: `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        attemptNumber,
+        testId: activeTest.id,
+        testTitle: activeTest.title,
+        section: activeTest.section,
+        submittedAt: new Date().toISOString(),
+        autoSubmitted,
+        score,
+        maxScore,
+        correct,
+        incorrect,
+        unattempted,
+        attempted,
+        accuracy,
+        timeTakenSec,
+        answers: answers.slice()
+      };
+
+      rec.attempts.push(attemptRecord);
+      rec.activeSession = null;
+      currentUser = rec;
+      saveDB(db);
+      clearActiveSession();
+
+      openAnalyticsDashboard(attemptRecord.attemptId, activeTest.id);
+    }
+
+    function openAnalyticsDashboard(focusAttemptId = null, defaultFilter = "ALL") {
+      clearInterval(timerInterval);
+      const db = loadDB();
+      currentUser = ensureUserRecord(db, currentUser.phone, currentUser.name);
+      const allAttempts = currentUser.attempts || [];
+
+      document.getElementById("res-student-name").textContent = currentUser.name;
+      document.getElementById("res-student-phone").textContent = currentUser.phone;
+      document.getElementById("hist-phone-label").textContent = currentUser.phone;
+
+      const filterSelect = document.getElementById("analytics-filter");
+      filterSelect.innerHTML = `<option value="ALL">All Tests Combined</option>`;
+      TEST_CATALOG.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = `${t.title} (${t.section})`;
+        filterSelect.appendChild(opt);
+      });
+      filterSelect.value = TEST_CATALOG.some(t => t.id === defaultFilter) ? defaultFilter : "ALL";
+
+      const retakeBtn = document.getElementById("btn-retake-active");
+      const activeFilterTestId = filterSelect.value !== "ALL"
+        ? filterSelect.value
+        : (focusAttemptId ? allAttempts.find(a => a.attemptId === focusAttemptId)?.testId : null);
+
+      if (activeFilterTestId) {
+        retakeBtn.classList.remove("hidden");
+        retakeBtn.textContent = `↻ Retake ${getTestById(activeFilterTestId).title}`;
+        retakeBtn.onclick = () => startTestSession(getTestById(activeFilterTestId), null);
+      } else {
+        retakeBtn.classList.add("hidden");
+        retakeBtn.onclick = null;
+      }
+
+      selectedAttemptId = focusAttemptId || (allAttempts.length ? allAttempts[allAttempts.length - 1].attemptId : null);
+      renderFilteredAnalytics(filterSelect.value, selectedAttemptId);
+      showScreen(resultScreen);
+    }
+
+    document.getElementById("analytics-filter").addEventListener("change", (e) => {
+      const val = e.target.value;
+      const retakeBtn = document.getElementById("btn-retake-active");
+      if (val !== "ALL") {
+        retakeBtn.classList.remove("hidden");
+        retakeBtn.textContent = `↻ Retake ${getTestById(val).title}`;
+        retakeBtn.onclick = () => startTestSession(getTestById(val), null);
+      } else {
+        retakeBtn.classList.add("hidden");
+      }
+      const list = (currentUser.attempts || []).filter(a => val === "ALL" || a.testId === val);
+      const nextSelected = list.some(a => a.attemptId === selectedAttemptId)
+        ? selectedAttemptId
+        : (list.length ? list[list.length - 1].attemptId : null);
+      renderFilteredAnalytics(val, nextSelected);
+    });
+
+    function renderFilteredAnalytics(filterVal, highlightAttemptId) {
+      const allAttempts = currentUser.attempts || [];
+      const filtered = filterVal === "ALL" ? allAttempts : allAttempts.filter(a => a.testId === filterVal);
+
+      if (filtered.length === 0) {
+        document.getElementById("res-badge").textContent = "No Data";
+        document.getElementById("res-datetime").textContent = "";
+        document.getElementById("res-heading").textContent = filterVal === "ALL" ? "No Attempts Yet" : `${getTestById(filterVal).title} — No Attempts`;
+        ["kpi-score", "kpi-accuracy", "kpi-attempted", "kpi-correct", "kpi-incorrect", "kpi-time"].forEach(id => {
+          document.getElementById(id).textContent = "—";
+        });
+        document.getElementById("kpi-score-diff").textContent = "";
+        document.getElementById("kpi-acc-diff").textContent = "";
+        document.getElementById("kpi-unattempted").textContent = "";
+        document.getElementById("kpi-pos-marks").textContent = "";
+        document.getElementById("kpi-neg-marks").textContent = "";
+        document.getElementById("kpi-attempt-label").textContent = "";
+        document.getElementById("history-table-body").innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">No attempts recorded yet.</td></tr>`;
+        document.getElementById("detailed-review-wrapper").classList.add("hidden");
+        drawProgressChart([]);
+        return;
+      }
+
+      const activeAtt = filtered.find(a => a.attemptId === highlightAttemptId) || filtered[filtered.length - 1];
+      selectedAttemptId = activeAtt.attemptId;
+      const idxInFiltered = filtered.findIndex(a => a.attemptId === activeAtt.attemptId);
+      const prevAtt = idxInFiltered > 0 ? filtered[idxInFiltered - 1] : null;
+
+      document.getElementById("res-badge").textContent = activeAtt.autoSubmitted ? "Auto-Submitted" : `Attempt #${activeAtt.attemptNumber}`;
+      document.getElementById("res-datetime").textContent = new Date(activeAtt.submittedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+      document.getElementById("res-heading").textContent = `${activeAtt.testTitle} (${activeAtt.section})`;
+
+      document.getElementById("kpi-score").textContent = `${activeAtt.score} / ${activeAtt.maxScore}`;
+      document.getElementById("kpi-accuracy").textContent = `${activeAtt.accuracy}%`;
+      document.getElementById("kpi-attempted").textContent = `${activeAtt.attempted} / ${activeAtt.correct + activeAtt.incorrect + activeAtt.unattempted}`;
+      document.getElementById("kpi-unattempted").textContent = `${activeAtt.unattempted} unattempted`;
+      document.getElementById("kpi-correct").textContent = activeAtt.correct;
+      document.getElementById("kpi-pos-marks").textContent = `+${activeAtt.correct * 4} marks`;
+      document.getElementById("kpi-incorrect").textContent = activeAtt.incorrect;
+      document.getElementById("kpi-neg-marks").textContent = `-${activeAtt.incorrect} marks`;
+      document.getElementById("kpi-time").textContent = formatTime(activeAtt.timeTakenSec);
+      document.getElementById("kpi-attempt-label").textContent = `Attempt #${activeAtt.attemptNumber}`;
+
+      const scoreDiffEl = document.getElementById("kpi-score-diff");
+      const accDiffEl = document.getElementById("kpi-acc-diff");
+      if (prevAtt) {
+        const sDiff = activeAtt.score - prevAtt.score;
+        const aDiff = Number((activeAtt.accuracy - prevAtt.accuracy).toFixed(1));
+        scoreDiffEl.textContent = `${sDiff >= 0 ? "+" : ""}${sDiff} vs prev`;
+        scoreDiffEl.className = `text-[11px] font-bold mt-0.5 ${sDiff >= 0 ? "text-emerald-600" : "text-rose-600"}`;
+        accDiffEl.textContent = `${aDiff >= 0 ? "+" : ""}${aDiff}% vs prev`;
+        accDiffEl.className = `text-[11px] font-bold mt-0.5 ${aDiff >= 0 ? "text-emerald-600" : "text-rose-600"}`;
+      } else {
+        scoreDiffEl.textContent = "First attempt";
+        scoreDiffEl.className = "text-[11px] font-semibold text-slate-400 mt-0.5";
+        accDiffEl.textContent = "Baseline";
+        accDiffEl.className = "text-[11px] font-semibold text-slate-400 mt-0.5";
+      }
+
+      const tbody = document.getElementById("history-table-body");
+      tbody.innerHTML = "";
+      [...filtered].reverse().forEach((att, revIdx) => {
+        const origIdx = filtered.length - 1 - revIdx;
+        const prev = origIdx > 0 ? filtered[origIdx - 1] : null;
+        const diffVal = prev ? att.score - prev.score : null;
+        const isSelected = att.attemptId === activeAtt.attemptId;
+
+        const tr = document.createElement("tr");
+        tr.className = `cursor-pointer transition ${isSelected ? "bg-indigo-50 font-semibold" : "active:bg-slate-50"}`;
+        tr.innerHTML = `
+          <td class="py-2.5 pr-1.5 font-mono text-slate-600">#${att.attemptNumber}</td>
+          <td class="py-2.5 px-1.5">
+            <div class="text-slate-900 font-semibold truncate max-w-[115px]">${att.testTitle}</div>
+            <div class="text-[10px] text-slate-400">${new Date(att.submittedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}</div>
+          </td>
+          <td class="py-2.5 px-1.5 font-extrabold text-indigo-600">${att.score}</td>
+          <td class="py-2.5 px-1.5 font-semibold text-emerald-700">${att.accuracy}%</td>
+          <td class="py-2.5 pl-1.5 font-bold ${diffVal === null ? "text-slate-400" : diffVal >= 0 ? "text-emerald-600" : "text-rose-600"}">
+            ${diffVal === null ? "—" : (diffVal >= 0 ? `+${diffVal}` : diffVal)}
+          </td>
+        `;
+        tr.addEventListener("click", () => renderFilteredAnalytics(filterVal, att.attemptId));
+        tbody.appendChild(tr);
+      });
+
+      drawProgressChart(filtered);
+      renderDetailedReview(activeAtt);
+    }
+
+    function drawProgressChart(attemptsList) {
+      const ctx = document.getElementById("progress-chart").getContext("2d");
+      if (progressChart) {
+        progressChart.destroy();
+        progressChart = null;
+      }
+      if (!attemptsList || attemptsList.length === 0) return;
+
+      const labels = attemptsList.map((a, i) => `#${a.attemptNumber || i + 1}`);
+      const scores = attemptsList.map(a => a.score);
+      const accuracies = attemptsList.map(a => a.accuracy);
+
+      progressChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Score",
+              data: scores,
+              borderColor: "#4f46e5",
+              backgroundColor: "rgba(79, 70, 229, 0.12)",
+              borderWidth: 2.5,
+              tension: 0.3,
+              fill: true,
+              yAxisID: "yScore"
+            },
+            {
+              label: "Accuracy %",
+              data: accuracies,
+              borderColor: "#10b981",
+              backgroundColor: "rgba(16, 185, 129, 0.08)",
+              borderWidth: 2,
+              borderDash: [4, 4],
+              tension: 0.3,
+              fill: false,
+              yAxisID: "yAcc"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 10, font: { size: 11 } } }
+          },
+          scales: {
+            yScore: {
+              type: "linear",
+              position: "left",
+              title: { display: true, text: "Score", font: { size: 10 } },
+              ticks: { font: { size: 10 } }
+            },
+            yAcc: {
+              type: "linear",
+              position: "right",
+              min: 0,
+              max: 100,
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: "Acc %", font: { size: 10 } },
+              ticks: { font: { size: 10 } }
+            },
+            x: { ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function renderDetailedReview(attempt) {
+      const wrapper = document.getElementById("detailed-review-wrapper");
+      const container = document.getElementById("review-container");
+      const testObj = getTestById(attempt.testId);
+      const qs = testObj.questions;
+      const userAns = attempt.answers || [];
+
+      wrapper.classList.remove("hidden");
+      document.getElementById("review-attempt-subtitle").textContent =
+        `${attempt.testTitle} • Attempt #${attempt.attemptNumber} • Score: ${attempt.score}/${attempt.maxScore}`;
+
+      container.innerHTML = "";
+      const optionLabels = ["A", "B", "C", "D"];
+
+      qs.forEach((q, idx) => {
+        const chosen = userAns[idx];
+        const isCorrect = chosen === q.correct;
+        const isUnattempted = chosen === null || chosen === undefined;
+
+        let badgeHtml = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700">-1 Wrong</span>`;
+        let cardBorder = "border-rose-200 bg-rose-50/20";
+        if (isUnattempted) {
+          badgeHtml = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700">0 Skipped</span>`;
+          cardBorder = "border-slate-200 bg-white";
+        } else if (isCorrect) {
+          badgeHtml = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700">+4 Correct</span>`;
+          cardBorder = "border-emerald-200 bg-emerald-50/20";
+        }
+
+        const item = document.createElement("div");
+        item.className = `p-3.5 rounded-2xl border ${cardBorder} space-y-2.5`;
+
+        let optsHtml = "";
+        q.options.forEach((optText, oIdx) => {
+          const isRightOpt = oIdx === q.correct;
+          const isChosenOpt = oIdx === chosen;
+          let rowCls = "border-slate-200 bg-white text-slate-700";
+          let tag = "";
+          if (isRightOpt) {
+            rowCls = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+            tag = `<span class="text-[10px] font-extrabold text-emerald-700 shrink-0">✓ Key</span>`;
+          } else if (isChosenOpt && !isRightOpt) {
+            rowCls = "border-rose-400 bg-rose-50 text-rose-950 font-semibold";
+            tag = `<span class="text-[10px] font-extrabold text-rose-700 shrink-0">✗ Yours</span>`;
+          }
+          optsHtml += `
+            <div class="p-2.5 rounded-xl border ${rowCls} text-xs flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2 min-w-0">
+                <span class="font-bold shrink-0">${optionLabels[oIdx]}.</span>
+                <span class="qt">${optText}</span>
+              </div>
+              ${tag}
+            </div>
+          `;
+        });
+
+        item.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-800">${q.pdfQNo || "Q." + (idx + 1)} <span class="font-normal text-slate-500">(${q.subject})</span></span>
+            ${badgeHtml}
+          </div>
+          <div class="qt text-xs sm:text-sm font-medium text-slate-900 leading-relaxed whitespace-pre-line">${q.question}</div>
+          <div class="space-y-1.5">${optsHtml}</div>
+          <div class="p-2.5 rounded-xl bg-indigo-50/80 border border-indigo-100 text-xs text-slate-700 leading-relaxed">
+            <span class="font-bold text-indigo-900">Explanation: </span><span class="qt">${q.explanation}</span>
+          </div>
+        `;
+        container.appendChild(item);
+        renderMath(item);
+      });
+    }
+
+    document.getElementById("btn-hub-all-analytics").addEventListener("click", () => openAnalyticsDashboard(null, "ALL"));
+    document.getElementById("btn-back-to-hub").addEventListener("click", () => openTestHub());
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      currentUser = null;
+      activeTest = null;
+      updateLoginHelperUI();
+      showScreen(loginScreen);
+    });
+    document.getElementById("btn-switch-user").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      currentUser = null;
+      activeTest = null;
+      updateLoginHelperUI();
+      showScreen(loginScreen);
+    });
+
+    document.getElementById("btn-export-data").addEventListener("click", () => {
+      const db = loadDB();
+      const payload = currentUser && db.users[currentUser.phone]
+        ? { exportedAt: new Date().toISOString(), scope: "user", user: db.users[currentUser.phone] }
+        : { exportedAt: new Date().toISOString(), scope: "all", db };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = currentUser ? `neet_cbt_${currentUser.phone}.json` : `neet_cbt_backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("import-json-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const db = loadDB();
+          let importedCount = 0;
+
+          if (parsed.scope === "user" && parsed.user && parsed.user.phone) {
+            const u = parsed.user;
+            const target = ensureUserRecord(db, String(u.phone), u.name);
+            const existingIds = new Set(target.attempts.map(x => x.attemptId));
+            (u.attempts || []).forEach(att => {
+              if (!existingIds.has(att.attemptId)) {
+                target.attempts.push(att);
+                importedCount++;
+              }
+            });
+            target.attempts.sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt));
+            target.attempts.forEach((a, i) => { a.attemptNumber = i + 1; });
+            if (u.activeSession && !target.activeSession) target.activeSession = u.activeSession;
+            if (currentUser && currentUser.phone === target.phone) currentUser = target;
+          } else if (parsed.users && typeof parsed.users === "object") {
+            Object.values(parsed.users).forEach(u => {
+              if (!u || !u.phone) return;
+              const target = ensureUserRecord(db, String(u.phone), u.name);
+              const existingIds = new Set(target.attempts.map(x => x.attemptId));
+              (u.attempts || []).forEach(att => {
+                if (!existingIds.has(att.attemptId)) {
+                  target.attempts.push(att);
+                  importedCount++;
+                }
+              });
+              target.attempts.sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt));
+              target.attempts.forEach((a, i) => { a.attemptNumber = i + 1; });
+              if (currentUser && currentUser.phone === target.phone) currentUser = target;
+            });
+          } else {
+            alert("Invalid backup JSON format.");
+            return;
+          }
+
+          saveDB(db);
+          alert(`Imported ${importedCount} new attempt(s).`);
+          if (currentUser && !hubScreen.classList.contains("hidden")) openTestHub();
+          else if (currentUser && !resultScreen.classList.contains("hidden")) openAnalyticsDashboard(null, document.getElementById("analytics-filter").value);
+          else updateLoginHelperUI();
+        } catch {
+          alert("Could not parse JSON file.");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("login-test-count").textContent = TEST_CATALOG.length;
+    document.getElementById("hub-tests-count").textContent = TEST_CATALOG.length;
+    updateLoginHelperUI();
+  </script>
+</body>
+</html>
